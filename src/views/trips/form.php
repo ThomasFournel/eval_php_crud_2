@@ -34,12 +34,13 @@
                         <p class="alert-error"><?= $error["season"] ?></p>
                     <?php endif;?>
                     <label for="season">Saison idéale <span>*</span></label>
-                    <select id="season" name="season" required value = "<?= isset($data["season"]) ? $data["season"] : "" ?>">
+                    <?php $season = $data["season"]; ?>
+                    <select id="season" name="season" required value = "<?= $season ? $season : "" ?>">
                         <option value="">— Sélectionnez —</option>
-                        <option value="printemps">Printemps</option>
-                        <option value="ete">Été</option>
-                        <option value="automne">Automne</option>
-                        <option value="hiver">Hiver</option>
+                        <option value="printemps" <?= $season == "printemps" ? "selected" : "" ?> >Printemps</option>
+                        <option value="ete" <?= $season == "ete" ? "selected" : "" ?> >Été</option>
+                        <option value="automne" <?= $season == "automne" ? "selected" : "" ?> >Automne</option>
+                        <option value="hiver" <?= $season == "hiver" ? "selected" : "" ?> >Hiver</option>
                     </select>
                 </div>
 

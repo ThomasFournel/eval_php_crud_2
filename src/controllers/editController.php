@@ -14,7 +14,8 @@ try {
 
 $data = [];
 $error = [];
-$stepList = [];
+$stepList = (new Models\Step())->findAllByTripId($id);
+$newStepList = [];
 
 if (!empty($_POST)) {
 	try {
@@ -49,23 +50,33 @@ if (!empty($_POST)) {
 
 		// TODO : steps update
 
-		// for ($i=0; $i < sizeof($step_destination); $i++) {
-        //     $error["stepList"][] = "";
-        //     $step = new Models\Step();
-        //     try {
-        //         $step->setDestination($step_destination[$i]);
-        //         $step->setDuration($step_duration[$i]);
-        //     } catch (\Exception $e) {
-        //         $error["stepList"][$i] = $e->getMessage();
-        //     }
-        //     $stepList[] = $step;
-        // }
+		for ($i=0; $i < sizeof($step_destination); $i++) {
+            $error["stepList"][] = "";
+
+			if ($stepList[$i]->getDestination() === htmlspecialchars(trim($step_destination[$i]))) {
+				if ($stepList[$i]->getDuration() !== $step_duration[$i]) {
+					$stepList[$i]->setDuration($step_duration[$i]);
+					$stepList[$i]->update();
+				}
+			} else {
+				$stepList[$i]->delete();
+				try {
+					$step = new Models\Step();
+					$step->setDestination($step_destination[$i]);
+					$step->setDuration($step_duration[$i]);
+					$newStepList[] = $step;
+				} catch (\Exception $e) {
+					$error["stepList"][$i] = $e->getMessage();
+				}
+			}
+
+        }
     }
 
-	if (sizeof($error) == 1) {
+	if (sizeof($error) === 1) {
 		try {
             $trip->update();
-            foreach ($stepList as $index => $step) {
+            foreach ($newStepList as $index => $step) {
                 $step->setTrip($trip->getID());
                 $step->create();
             }
@@ -77,7 +88,6 @@ if (!empty($_POST)) {
 
 	$data = $_POST;
 } else {
-	$stepList = (new Models\Step())->findAllByTripId($id);
 	$data['title'] = $trip->getTitle();
 	$data['description'] = $trip->getDescription();
 	$data['budget'] = $trip->getBudget();

@@ -43,7 +43,7 @@ class Trip extends Database {
     }
 
     public function findAll() {
-        $queryExecute = $this->db->prepare("SELECT * FROM `trips`");
+        $queryExecute = $this->db->prepare("SELECT * FROM `trips` ORDER BY `trips`.`created_at` ASC");
 
         if (!$queryExecute->execute()) {
             throw new Exception("Erreur de connection avec la base de données");
